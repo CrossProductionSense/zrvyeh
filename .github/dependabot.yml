@@ -1,0 +1,33 @@
+# Copyright (C) 2026 jango_blockchained
+# SPDX-License-Identifier: AGPL-3.0-only
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 5
+    groups:
+      dev-dependencies:
+        dependency-type: development
+      production-dependencies:
+        dependency-type: production
+    ignore:
+      # VS Code engine floor is intentional; upgrade deliberately with the API surface.
+      - dependency-name: '@types/vscode'
+      - dependency-name: vscode
+
+  - package-ecosystem: npm
+    directory: /pack
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 3
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 3

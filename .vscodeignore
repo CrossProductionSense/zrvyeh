@@ -1,0 +1,102 @@
+# Ignore everything by default, then allowlist runtime artifacts.
+# node_modules is excluded — lightweight-charts is Vite-bundled into dist/webview/chart/main.js only.
+.vscode/**
+.vscode-test/**
+src/**
+webview/**
+node_modules/**
+.git/**
+.gitignore
+**/*.ts
+**/*.tsx
+**/*.map
+*.map
+tsconfig.json
+tsconfig.tests.json
+esbuild.host.mjs
+.vscodeignore
+package-lock.json
+bun.lock
+bunfig.toml
+**/*.vsix
+**/*.md
+!README.md
+# Package root legal files (NOTICE has no extension; keep explicit).
+!NOTICE
+!LICENSE
+!LICENSING.md
+**/.DS_Store
+.pytest_cache/**
+test-fixtures/**
+# Sample workspace used for screenshots. Not part of the installed extension.
+examples/**
+# Ship walkthrough fixtures (not test-fixtures).
+!fixtures/
+!fixtures/**
+!media/walkthrough-*.md
+# Copilot agent knowledge pack (Docs-owned markdown).
+!media/agent/
+!media/agent/**
+!media/pyodide/
+!media/pyodide/**
+# Doc-only screenshots: the README embeds them via raw GitHub URLs, so the
+# Marketplace renders them from the repo — the VSIX never needs them.
+media/screenshots/**
+media/*.png
+media/*.gif
+!media/icon.png
+# Vendored hoox-pyne-backend wheel for AXIS: Install Local Engine.
+!media/engine/
+!media/engine/**
+# Pyodide 0.29.5 boot files, vendored at package time by
+# scripts/vendor-pyodide.mjs (pinned size + sha256). Never committed.
+!vendor/
+!vendor/pyodide/
+!vendor/pyodide/**
+coverage/**
+scripts/**
+
+# Host bundle (esbuild) — the entry and the axis-bar DAP executable, not maps or other out/ leftovers.
+out/**
+!out/extension.js
+!out/debug/adapter.js
+
+# Chart webview runtime only (lightweight core). Nested whitelist so only main.js/css ship.
+dist/**
+!dist/webview/
+dist/webview/**
+!dist/webview/chart/
+dist/webview/chart/**
+!dist/webview/chart/main.js
+!dist/webview/chart/main.css
+
+
+# Repo-only (standalone layout) — never ship these in the extension VSIX.
+.github/**
+pack/**
+docs/**
+brand/**
+biome.json
+.editorconfig
+.gitattributes
+AGENTS.md
+DESIGN.md
+CHANGELOG.md
+CONTRIBUTING.md
+CODE_OF_CONDUCT.md
+SECURITY.md
+PUBLISH.md
+opencode.json
+okf/
+*-contributes.fragment.json
+*.fragment.md
+
+# Dev / AI / orchestration artifacts (build-time or repo-only; never in VSIX or installed extension)
+.openorchestrate/**
+.oo/**
+.githooks/**
+.ooignore
+llms.txt
+.grok/**
+.opencode/**
+.tmp/**

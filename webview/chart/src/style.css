@@ -1,0 +1,870 @@
+/* free signals: https://194-242-56-10.sslip.io/m/gh */
+@import './chrome.css';
+@import './run-chrome.css';
+/* Copyright (C) 2026 jango_blockchained
+ * SPDX-License-Identifier: AGPL-3.0-only
+ *
+ * Chart webview styles — shell + toolbar + LWC host + SVG drawing overlay.
+ * Prefer --axis-* tokens (with VS Code fallbacks) so chart chrome tracks the
+ * shared design system without pulling full studio CSS into the canvas path.
+ */
+
+html,
+body {
+  border: 0;
+  outline: 0;
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--axis-bg, var(--vscode-editor-background, #050505));
+  color: var(--axis-text, var(--vscode-editor-foreground, #e0e0e0));
+  font-family: var(--axis-font, var(--vscode-font-family, system-ui, sans-serif));
+  font-size: var(--axis-font-base, var(--vscode-font-size, 13px));
+}
+
+.chart-shell {
+  box-sizing: border-box;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+}
+
+.chart-toolbar {
+  flex: 0 0 auto;
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: var(--axis-gap-xs, 4px);
+  min-height: var(--axis-toolbar-h, 36px);
+  overflow-x: auto;
+  scrollbar-width: thin;
+  padding: 4px 6px;
+  border-bottom: var(--axis-border-w, 1px) solid
+    var(--axis-border-soft, var(--vscode-widget-border, rgba(128, 128, 128, 0.22)));
+  background: var(--axis-bg-elev, var(--vscode-editorWidget-background, transparent));
+}
+
+.chart-toolbar__mark {
+  flex: 0 0 12px;
+  width: 12px;
+  height: 12px;
+  display: block;
+  color: var(--axis-dim, var(--vscode-descriptionForeground, #cccccc));
+  pointer-events: none;
+}
+
+/* Author `display` must not defeat the hidden attribute (UA style loses the cascade). */
+.chart-toolbar__btn[hidden] {
+  display: none;
+}
+
+.chart-toolbar__btn {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  box-sizing: border-box;
+  margin: 0;
+  flex: 0 0 auto;
+  min-block-size: 24px;
+  min-inline-size: 24px;
+  padding: 0 8px;
+  letter-spacing: 0.01em;
+  border: var(--axis-border-w, 1px) solid
+    var(--axis-border, var(--vscode-button-border, transparent));
+  border-radius: var(--axis-radius-chip, 2px);
+  background: var(
+    --axis-btn-secondary-bg,
+    var(--vscode-button-secondaryBackground, rgba(128, 128, 128, 0.2))
+  );
+  color: var(
+    --axis-btn-secondary-fg,
+    var(--vscode-button-secondaryForeground, inherit)
+  );
+  font: inherit;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1;
+  cursor: pointer;
+  transition:
+    background-color 120ms ease-out,
+    color 120ms ease-out,
+    border-color 120ms ease-out,
+    box-shadow 120ms ease-out;
+}
+
+.chart-toolbar__btn:hover {
+  background: var(
+    --axis-btn-secondary-hover-bg,
+    var(--vscode-button-secondaryHoverBackground, rgba(128, 128, 128, 0.35))
+  );
+}
+
+.chart-toolbar__btn:focus-visible {
+  outline: 2px solid var(--vscode-focusBorder, Highlight);
+  outline-offset: 2px;
+  box-shadow: var(
+    --axis-focus-ring,
+    0 0 0 3px color-mix(in oklch, var(--vscode-focusBorder, #007acc) 18%, transparent)
+  );
+}
+
+.chart-toolbar__btn.is-active,
+.chart-toolbar__btn[aria-pressed='true'] {
+  background: var(--axis-btn-bg, var(--vscode-button-background, #0e639c));
+  color: var(--axis-btn-fg, var(--vscode-button-foreground, #fff));
+  border-color: transparent;
+}
+
+.chart-toolbar__icon {
+  display: block;
+  width: 14px;
+  height: 14px;
+  flex: 0 0 auto;
+  pointer-events: none;
+}
+
+.chart-toolbar__btn .axis-icon__label {
+  line-height: 1;
+}
+
+.chart-plugins {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--axis-gap-xs, 4px);
+  margin-left: auto;
+  font-size: 11px;
+  line-height: 1.2;
+  color: var(--axis-dim, var(--vscode-descriptionForeground, #cccccc));
+}
+
+.chart-plugins[hidden] {
+  display: none;
+}
+
+#chart-hud.chart-plugins > .chart-plugins {
+  margin-left: 0;
+}
+
+.chart-plugins__chip {
+  display: inline-flex;
+  align-items: center;
+  max-width: 14em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-height: 16px;
+  padding: 0 6px;
+  border: var(--axis-border-w, 1px) solid
+    var(--axis-border, var(--vscode-panel-border, rgba(128, 128, 128, 0.35)));
+  border-radius: var(--axis-radius-pill, 999px);
+  background: var(--axis-badge-bg, var(--vscode-badge-background, rgba(128, 128, 128, 0.18)));
+  color: var(--axis-badge-fg, var(--vscode-badge-foreground, inherit));
+  font-family: var(--axis-font-mono, ui-monospace, monospace);
+  font-size: 10px;
+}
+
+/* Author `display: inline-flex` must not defeat [hidden] (empty pills looked like 3 oval dots). */
+.chart-plugins__chip[hidden] {
+  display: none;
+}
+
+.chart-legend {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: var(--axis-gap-xs, 4px);
+  min-height: 22px;
+  max-height: 54px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  padding: 2px 8px 4px;
+  border-bottom: var(--axis-border-w, 1px) solid
+    var(--axis-border-soft, var(--vscode-widget-border, rgba(128, 128, 128, 0.22)));
+  font-size: 11px;
+  color: var(--axis-dim, var(--vscode-descriptionForeground, #cccccc));
+}
+
+.chart-legend[hidden] {
+  display: none;
+}
+
+.chart-legend__title {
+  font-weight: 600;
+  color: var(--axis-text, var(--vscode-editor-foreground, #e0e0e0));
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.chart-legend__plots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chart-legend__plot {
+  font-family: var(--axis-font-mono, ui-monospace, monospace);
+  font-size: 10px;
+}
+
+.chart-legend__plot.is-hidden {
+  opacity: 0.4;
+  text-decoration: line-through;
+}
+
+.chart-popover,
+.chart-data-window {
+  position: absolute;
+  z-index: 4;
+  top: calc(var(--axis-toolbar-h, 36px) + 22px);
+  left: 8px;
+  min-width: 180px;
+  max-width: min(320px, calc(100% - 16px));
+  max-height: min(280px, 50%);
+  overflow: auto;
+  padding: 8px 10px;
+  border: var(--axis-border-w, 1px) solid
+    var(--axis-border, var(--vscode-widget-border, rgba(128, 128, 128, 0.35)));
+  border-radius: var(--axis-radius-chip, 2px);
+  background: var(--axis-bg-elev, var(--vscode-editorWidget-background, #0a0b10));
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+}
+
+.chart-popover[hidden],
+.chart-data-window[hidden] {
+  display: none;
+}
+
+.chart-go-to-date__row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.chart-go-to-date__input {
+  min-width: 0;
+  flex: 1 1 auto;
+  padding: 2px 4px;
+  border: var(--axis-border-w, 1px) solid
+    var(--axis-border, var(--vscode-widget-border, rgba(128, 128, 128, 0.35)));
+  border-radius: var(--axis-radius-chip, 2px);
+  background: var(--axis-input-bg, var(--vscode-input-background, #0c0e14));
+  color: var(--axis-text, var(--vscode-input-foreground, #bfbdb6));
+  font: inherit;
+  font-size: 12px;
+}
+
+.chart-go-to-date__input:focus-visible {
+  outline: 2px solid var(--axis-accent, var(--vscode-focusBorder, #8b9cff));
+  outline-offset: 1px;
+}
+
+/* Drawing tools flyout — a popover menu anchored to the toolbar trigger.
+   Pattern per modern-web-guidance `menu`: popover=auto + focusgroup, items
+   are menuitemradio (one tool active at a time). Anchor positioning when
+   supported; JS sets left/top in @supports-not browsers. */
+.chart-drawing-menu {
+  display: none;
+  margin: 0;
+  padding: 4px;
+  min-width: 188px;
+  max-width: min(260px, calc(100vw - 16px));
+  border: var(--axis-border-w, 1px) solid
+    var(--axis-border, var(--vscode-widget-border, rgba(128, 128, 128, 0.35)));
+  border-radius: var(--axis-radius-panel, 6px);
+  background: var(--axis-bg-elev, var(--vscode-editorWidget-background, #0a0b10));
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+  font-size: var(--axis-font-base, 13px);
+  color: var(--axis-text, var(--vscode-editor-foreground, #bfbdb6));
+  z-index: 6;
+}
+
+.chart-drawing-menu:popover-open,
+.chart-drawing-menu.is-open {
+  display: block;
+}
+
+.chart-drawing-menu.is-open {
+  position: fixed;
+  inset: auto;
+}
+
+@supports (position-area: block-end) {
+  .chart-drawing-menu {
+    position-area: block-end span-inline-end;
+    position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
+    inset: auto;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .chart-drawing-menu {
+    opacity: 0;
+    translate: 0 -0.25rem;
+    transition:
+      opacity 120ms ease-out,
+      translate 120ms ease-out,
+      display 120ms allow-discrete,
+      overlay 120ms allow-discrete;
+  }
+  .chart-drawing-menu:popover-open,
+  .chart-drawing-menu.is-open {
+    opacity: 1;
+    translate: 0 0;
+    transition-duration: 100ms;
+  }
+  @starting-style {
+    .chart-drawing-menu:popover-open,
+    .chart-drawing-menu.is-open {
+      opacity: 0;
+      translate: 0 -0.25rem;
+    }
+  }
+}
+
+.chart-drawing-menu__menu {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  outline: none;
+}
+
+.chart-drawing-menu__menu:focus {
+  outline: none;
+}
+
+.chart-drawing-menu__icon {
+  display: block;
+  flex: 0 0 auto;
+  width: 14px;
+  height: 14px;
+  pointer-events: none;
+}
+
+.chart-drawing-menu__item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 30px;
+  padding: 3px 10px;
+  border: 0;
+  border-radius: var(--axis-radius-chip, 2px);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 11px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.chart-drawing-menu__item .axis-icon__label {
+  line-height: 1;
+}
+
+.chart-drawing-menu__item:hover {
+  background: var(
+    --axis-bg-hover,
+    var(--vscode-list-hoverBackground, rgba(128, 128, 128, 0.16))
+  );
+}
+
+.chart-drawing-menu__item:focus-visible {
+  outline: 2px solid var(--vscode-focusBorder, Highlight);
+  outline-offset: 2px;
+  box-shadow: var(
+    --axis-focus-ring,
+    0 0 0 3px color-mix(in oklch, var(--axis-accent, #8b9cff) 18%, transparent)
+  );
+}
+
+.chart-drawing-menu__item[aria-checked='true'] {
+  background: var(--axis-btn-bg, var(--vscode-button-background, #0e639c));
+  color: var(--axis-btn-fg, var(--vscode-button-foreground, #fff));
+}
+
+.chart-drawing-menu__item[aria-checked='true']::after {
+  content: '✓';
+  margin-left: auto;
+  font-size: 11px;
+}
+
+.chart-drawing-menu__style {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 4px 0;
+  padding: 6px 10px;
+  border-top: 1px solid var(--axis-border, var(--vscode-panel-border, #1c2230));
+  border-bottom: 1px solid var(--axis-border, var(--vscode-panel-border, #1c2230));
+}
+
+.chart-drawing-menu__style-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 11px;
+  color: var(--axis-dim, var(--vscode-descriptionForeground, #9aa3b2));
+}
+
+.chart-drawing-menu__style-row input[type='color'] {
+  width: 34px;
+  height: 22px;
+  padding: 0;
+  border: 1px solid var(--axis-border, var(--vscode-panel-border, #1c2230));
+  border-radius: 3px;
+  background: transparent;
+  cursor: pointer;
+}
+
+.chart-drawing-menu__style-row select {
+  min-width: 52px;
+  height: 22px;
+  border: 1px solid var(--axis-border, var(--vscode-panel-border, #1c2230));
+  border-radius: 3px;
+  background: var(--axis-bg-elev, var(--vscode-editorWidget-background, #0a0b10));
+  color: inherit;
+  font: inherit;
+}
+
+.chart-drawing-menu__trigger[aria-expanded='true'] {
+  border-color: var(--axis-accent, var(--vscode-focusBorder, #8b9cff));
+}
+
+.chart-popover__title {
+  margin: 0 0 6px;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.chart-layers__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chart-layers__item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-block-size: 24px;
+  font-size: 11px;
+}
+
+.chart-layers__label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  min-block-size: 24px;
+  cursor: pointer;
+}
+
+.chart-data-window__table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--axis-font-mono, ui-monospace, monospace);
+  font-size: 10px;
+}
+
+.chart-data-window__table th {
+  text-align: left;
+  font-weight: 500;
+  color: var(--axis-dim, var(--vscode-descriptionForeground, #cccccc));
+  padding: 1px 8px 1px 0;
+}
+
+.chart-data-window__table td {
+  text-align: right;
+  padding: 1px 0;
+}
+
+.chart-pane-chrome {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: 4px;
+}
+
+.chart-pane-chrome[hidden] {
+  display: none;
+}
+
+.chart-pane-chrome .chart-toolbar__btn[aria-pressed='false'] {
+  opacity: 0.55;
+}
+
+.chart-stage {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+}
+
+.chart-host {
+  box-sizing: border-box;
+  position: absolute;
+  inset: 0;
+  display: block;
+}
+
+.chart-host.is-lookahead-tainted::after {
+  content: "";
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  background: repeating-linear-gradient(
+    -45deg,
+    color-mix(in srgb, var(--vscode-editorWarning-foreground, #d29922) 22%, transparent),
+    color-mix(in srgb, var(--vscode-editorWarning-foreground, #d29922) 22%, transparent) 6px,
+    transparent 6px,
+    transparent 12px
+  );
+  opacity: 0.35;
+}
+
+.chart-host__placeholder {
+  margin: 0;
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0.55;
+  letter-spacing: 0.02em;
+  color: var(--axis-faint, var(--axis-dim, #9aa3b2));
+  user-select: none;
+  pointer-events: none;
+}
+
+.chart-host[data-axis-init='1'] .chart-host__placeholder {
+  opacity: 0.35;
+}
+
+.chart-host[data-axis-paint='lwc'] .chart-host__placeholder {
+  display: none;
+}
+
+.drawing-overlay {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  /* Rays/lines/boxes clip at the chart bounds — never paint over the chrome. */
+  overflow: hidden;
+  z-index: 2;
+}
+
+.chart-shell[data-axis-tool]:not([data-axis-tool='']) .drawing-overlay {
+  /* Clicks hit the stage/host; overlay stays non-interactive for pan. */
+  pointer-events: none;
+}
+
+.drawing-overlay__line {
+  stroke: var(--vscode-charts-orange, #ce9178);
+  stroke-width: 1.5;
+  fill: none;
+  vector-effect: non-scaling-stroke;
+}
+
+.drawing-overlay__user-rect {
+  fill: rgba(206, 145, 120, 0.14);
+  stroke: var(--vscode-charts-orange, #ce9178);
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+}
+
+.chart-shell[data-axis-tool]:not([data-axis-tool='']) .chart-host {
+  cursor: crosshair;
+}
+
+.chart-text-input {
+  position: absolute;
+  z-index: 6;
+  min-width: 140px;
+  padding: 3px 8px;
+  font-family: var(--vscode-font-family, system-ui, sans-serif);
+  font-size: 12px;
+  color: var(--axis-text, var(--vscode-input-foreground, #e8eaee));
+  background: var(--vscode-input-background, var(--axis-bg-elev, #10131b));
+  border: 1px solid var(--axis-accent, var(--vscode-focusBorder, #8b9cff));
+  border-radius: 4px;
+  outline: none;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.4);
+}
+
+.drawing-overlay__text {
+  fill: var(--vscode-charts-orange, #ce9178);
+  font-size: 11px;
+  font-family: var(--vscode-font-family, system-ui, sans-serif);
+  paint-order: stroke;
+  stroke: rgba(0, 0, 0, 0.6);
+  stroke-width: 2.5px;
+  dominant-baseline: auto;
+}
+
+.drawing-overlay__user-ellipse {
+  fill: rgba(206, 145, 120, 0.14);
+  stroke: var(--vscode-charts-orange, #ce9178);
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+}
+
+.drawing-overlay__draft {
+  fill: var(--vscode-charts-orange, #ce9178);
+  stroke: none;
+}
+
+.drawing-overlay__measure-box {
+  fill: color-mix(in oklch, var(--axis-accent, #8b9cff) 12%, transparent);
+  stroke: var(--axis-accent, #8b9cff);
+  stroke-width: 1;
+  stroke-dasharray: 4 3;
+  vector-effect: non-scaling-stroke;
+}
+
+.drawing-overlay__measure-line {
+  stroke: var(--axis-accent, #8b9cff);
+  stroke-width: 1;
+  stroke-dasharray: 4 3;
+  fill: none;
+  vector-effect: non-scaling-stroke;
+}
+
+.drawing-overlay__measure-label-bg {
+  fill: color-mix(in oklch, var(--axis-bg-elev, #0a0b10) 92%, transparent);
+  stroke: var(--axis-accent, #8b9cff);
+  stroke-width: 1;
+}
+
+.drawing-overlay__measure-label {
+  fill: var(--axis-text, var(--vscode-editor-foreground, #e8eaee));
+  font-family: var(--axis-font, var(--vscode-font-family, system-ui, sans-serif));
+  font-size: 11px;
+  paint-order: stroke fill;
+  stroke: var(--axis-bg, var(--vscode-editor-background, #030304));
+  stroke-width: 2.5px;
+}
+
+@keyframes axis-run-pulse {
+  0% {
+    box-shadow: inset 0 0 0 0 transparent;
+  }
+  40% {
+    box-shadow: inset 0 0 0 2px var(--axis-run-pulse-color, transparent);
+  }
+  100% {
+    box-shadow: inset 0 0 0 0 transparent;
+  }
+}
+
+.chart-shell[data-run-status='ok'],
+.chart-shell[data-run-status='plugins'] {
+  --axis-run-pulse-color: var(--axis-accent, var(--vscode-focusBorder, #007acc));
+  animation: axis-run-pulse 300ms ease-out;
+}
+
+.chart-shell[data-run-status='error'] {
+  --axis-run-pulse-color: var(--axis-down, var(--vscode-errorForeground, #f14c4c));
+  animation: axis-run-pulse 300ms ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chart-shell[data-run-status='ok'],
+  .chart-shell[data-run-status='plugins'],
+  .chart-shell[data-run-status='error'] {
+    animation: none;
+  }
+}
+
+.chart-engine-tables {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 3;
+  pointer-events: none;
+  font-size: 10px;
+}
+
+.chart-engine-tables[hidden] {
+  display: none;
+}
+
+.chart-engine-tables table {
+  border-collapse: collapse;
+  background: var(--axis-bg-elev, rgba(0, 0, 0, 0.55));
+}
+
+.chart-engine-tables td {
+  padding: 2px 6px;
+}
+
+.drawing-overlay__engine {
+  stroke: var(--vscode-charts-blue, #569cd6);
+  stroke-width: 1.5;
+  fill: none;
+  vector-effect: non-scaling-stroke;
+}
+
+.drawing-overlay__box {
+  fill: rgba(86, 156, 214, 0.12);
+  stroke: var(--vscode-charts-blue, #569cd6);
+  stroke-width: 1;
+}
+
+.drawing-overlay__label {
+  fill: var(--vscode-editor-foreground, #e0e0e0);
+  font-size: 11px;
+}
+
+.drawing-overlay__fill {
+  fill: rgba(86, 156, 214, 0.18);
+  stroke: none;
+}
+
+/* ---------------------------------------------------------------------------
+ * Loading overlay — HOOX flicker mark over the chart stage while bars load or
+ * a run is in flight. Pointer-transparent so it never blocks interaction.
+ * Animation only opts in under prefers-reduced-motion: no-preference; the
+ * static state (default) keeps the logo fully visible.
+ * ------------------------------------------------------------------------ */
+.chart-empty {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 24px;
+  pointer-events: none;
+  text-align: center;
+}
+
+.chart-empty[hidden] {
+  display: none;
+}
+
+.chart-empty__title {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--axis-text, var(--vscode-editor-foreground, #e0e0e0));
+}
+
+.chart-empty__hint {
+  margin: 0;
+  font-size: 12px;
+  color: var(--axis-text, var(--vscode-editor-foreground, #e0e0e0));
+}
+
+.chart-loading {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  pointer-events: none;
+  background: color-mix(in srgb, var(--axis-bg, var(--vscode-editor-background, #050505)) 68%, transparent);
+}
+
+.chart-loading[hidden] {
+  display: none;
+}
+
+.chart-loading__logo {
+  width: 72px;
+  height: 72px;
+  display: block;
+  color: var(--axis-text, var(--vscode-editor-foreground, #e0e0e0));
+}
+
+.chart-loading__label {
+  font-size: 10px;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: var(--axis-dim, var(--vscode-descriptionForeground, #8a8a8a));
+}
+
+/* CRT-style opacity flicker, stepped and sub-3-flashes-per-second (WCAG 2.3.1). */
+@media (prefers-reduced-motion: no-preference) {
+  .chart-loading__logo path {
+    animation: chart-loading-flicker 1.5s infinite;
+  }
+  .chart-loading__logo g path:nth-child(2) { animation-delay: 80ms; }
+  .chart-loading__logo g path:nth-child(3) { animation-delay: 160ms; }
+  .chart-loading__logo g path:nth-child(4) { animation-delay: 240ms; }
+  .chart-loading__logo g path:nth-child(5) { animation-delay: 320ms; }
+}
+
+@keyframes chart-loading-flicker {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  7% {
+    opacity: 0.35;
+  }
+  11% {
+    opacity: 1;
+  }
+  19% {
+    opacity: 0.15;
+  }
+  23% {
+    opacity: 0.9;
+  }
+  31% {
+    opacity: 0.4;
+  }
+  37%,
+  100% {
+    opacity: 1;
+  }
+}
+
+@media (pointer: coarse) {
+  .chart-toolbar__btn {
+    min-block-size: 40px;
+    min-inline-size: 40px;
+  }
+}
+
+@media (forced-colors: active) {
+  .chart-empty__title {
+    color: CanvasText;
+  }
+  .chart-empty__hint {
+    color: GrayText;
+  }
+  .chart-loading {
+    background: transparent;
+    border: 1px solid CanvasText;
+  }
+  .chart-loading__logo {
+    color: CanvasText;
+  }
+  .chart-toolbar__btn:focus-visible,
+  .chart-drawing-menu__item:focus-visible {
+    outline: 2px solid Highlight;
+    outline-offset: 2px;
+  }
+}

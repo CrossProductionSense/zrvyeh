@@ -1,0 +1,96 @@
+/*
+ * Copyright (C) 2026 jango_blockchained
+ * SPDX-License-Identifier: AGPL-3.0-only
+ */
+
+/* AXIS void-minimalism token layer — VS Code semantics first, AXIS hexes last. */
+:root {
+  /* Surfaces */
+  --axis-bg:        var(--vscode-panel-background, #030304);
+  --axis-bg-elev:   var(--vscode-editorWidget-background, var(--vscode-sideBar-background, #0a0b10));
+  --axis-bg-hover:  var(--vscode-list-hoverBackground, var(--vscode-toolbar-hoverBackground, #161a24));
+  /* Hairlines — always 1px */
+  --axis-border:        var(--vscode-panel-border, #1c2230);
+  --axis-border-soft:   var(--vscode-widget-border, #151922);
+  --axis-border-w: 1px;
+  /* Text */
+  --axis-text:  var(--vscode-foreground, var(--axis-terminal-fg));
+  --axis-dim:    var(--vscode-descriptionForeground, #9aa3b2);
+  --axis-faint:  color-mix(in oklch, var(--vscode-descriptionForeground, #9aa3b2) 70%, transparent);
+  /* Accent palette — body text sampled from the reference terminal render
+     (ayu-dark ground); accents stay the classic AXIS periwinkle with the
+     terminal's cyan/lime/amber as secondary accents. VS Code theme wins. */
+  --axis-terminal-fg:   #bfbdb6;
+  --axis-periwinkle:    #8b9cff;
+  --axis-cyan:          #39bae6;
+  --axis-lime:          #aad94c;
+  --axis-amber:         #ffb454;
+  /* Accent + market semantics */
+  --axis-accent:        var(--vscode-focusBorder, var(--vscode-button-background, var(--axis-periwinkle)));
+  --axis-accent-hover:  var(--vscode-button-hoverBackground, color-mix(in oklch, var(--axis-periwinkle) 82%, #ffffff));
+  --axis-up:    var(--vscode-testing-iconPassed, var(--vscode-charts-green, var(--axis-lime)));
+  --axis-down:  var(--vscode-errorForeground, var(--vscode-charts-red, #f07178));
+  --axis-warn:  var(--vscode-editorWarning-foreground, var(--vscode-charts-yellow, var(--axis-amber)));
+  --axis-info:  var(--vscode-charts-blue, var(--vscode-textLink-foreground, var(--axis-cyan)));
+  /* Buttons */
+  --axis-btn-bg:               var(--vscode-button-background, #0e639c);
+  --axis-btn-fg:               var(--vscode-button-foreground, #ffffff);
+  --axis-btn-hover-bg:         var(--vscode-button-hoverBackground, #1177bb);
+  --axis-btn-secondary-bg:     var(--vscode-button-secondaryBackground, var(--axis-bg-hover));
+  --axis-btn-secondary-fg:     var(--vscode-button-secondaryForeground, var(--axis-text));
+  --axis-btn-secondary-hover-bg: var(--vscode-button-secondaryHoverBackground, var(--axis-bg-hover));
+  /* Inputs */
+  --axis-input-bg:          var(--vscode-input-background, var(--axis-bg-elev));
+  --axis-input-fg:          var(--vscode-input-foreground, var(--axis-text));
+  --axis-input-border:      var(--vscode-input-border, var(--axis-border));
+  --axis-input-placeholder: var(--vscode-input-placeholderForeground, var(--axis-dim));
+  /* Badges + pills + counts */
+  --axis-badge-bg: var(--vscode-badge-background, #616161);
+  --axis-badge-fg: var(--vscode-badge-foreground, #ffffff);
+  /* Links / text-link actions */
+  --axis-link: var(--vscode-textLink-foreground, var(--axis-accent));
+  /* Scrollbars */
+  --axis-scroll-thumb:       var(--vscode-scrollbarSlider-background, var(--axis-border));
+  --axis-scroll-thumb-hover: var(--vscode-scrollbarSlider-hoverBackground, var(--axis-border));
+  /* Focus — accent edge + soft outer ring (axis parity). Keyboard-only
+   * surfaces keep the thin outline from theme.css :focus-visible. */
+  --axis-focus-outline: var(--vscode-focusBorder, var(--axis-accent));
+  --axis-focus-ring: 0 0 0 3px color-mix(in oklch, var(--axis-accent) 18%, transparent);
+  /* High-contrast */
+  --axis-contrast-border:       var(--vscode-contrastBorder, var(--axis-accent));
+  --axis-contrast-active-border: var(--vscode-contrastActiveBorder, var(--axis-accent));
+  /* Elevation */
+  --axis-shadow-panel: var(--vscode-widget-shadow, rgba(0, 0, 0, 0.48));
+  /* Swatch raw-literal hatching */
+  --axis-swatch-raw: var(--vscode-descriptionForeground, #888888);
+  /* Typography — figures stay sans + tabular-nums; codes/HUD/timestamps mono */
+  --axis-font:      var(--vscode-font-family, -apple-system, 'Segoe UI', Roboto, Ubuntu, sans-serif);
+  --axis-font-mono: var(--vscode-editor-font-family, var(--vscode-font-family-mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace));
+  --axis-font-base: var(--vscode-font-size, 13px);
+  --axis-label: 11px;
+  --axis-label-tracking: 0.06em;
+  --axis-label-weight: 600;
+  --axis-capsule-font: 10px;
+  /* Radii (axis parity): tab/chip pill 999px · small surfaces (kbd, kpi,
+     bar, swatch, glyph) 2px · input 4px · panel 6px; dots only 50% */
+  --axis-radius-chip: 2px;
+  --axis-radius-pill: 999px;
+  --axis-radius-input: 4px;
+  --axis-radius-panel: 6px;
+  --axis-radius-dialog: 8px;
+  /* Spacing & density */
+  --axis-gap-xs: 4px;
+  --axis-gap: 8px;
+  --axis-panel-pad: 12px;
+  --axis-control-h: 28px;
+  --axis-row-h: 22px;
+  --axis-capsule-h: 18px;
+  --axis-bar-h: 4px;
+  --axis-toolbar-h: 36px;
+  /* Motion */
+  --axis-dur-fast: 120ms;
+  --axis-dur-base: 200ms;
+  --axis-dur-slow: 350ms;
+  --axis-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --axis-ease-pop: cubic-bezier(0.34, 1.56, 0.64, 1);
+}

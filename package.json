@@ -1,0 +1,1346 @@
+{
+  "name": "axis-ide",
+  "displayName": "AXIS IDE",
+  "description": "AXIS charts for Pine Script and PYNE: run a script beside the editor, paint plots and strategy results, and step bars. Part of the HOOX stack. Depends on PYNE. Unofficial — not affiliated with TradingView, Inc.",
+  "version": "0.5.5",
+  "packageManager": "bun@1.4.4",
+  "publisher": "hoox-sh",
+  "license": "AGPL-3.0-only",
+  "author": {
+    "name": "jango_blockchained",
+    "url": "https://hoox.sh"
+  },
+  "icon": "media/icon.png",
+  "galleryBanner": {
+    "color": "#050505",
+    "theme": "dark"
+  },
+  "homepage": "https://hoox.sh/axis",
+  "qna": "https://github.com/hoox-sh/axis-ide-vsce/discussions",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/hoox-sh/axis-ide-vsce.git"
+  },
+  "bugs": {
+    "url": "https://github.com/hoox-sh/axis-ide-vsce/issues"
+  },
+  "engines": {
+    "vscode": "^1.95.0"
+  },
+  "extensionKind": [
+    "workspace"
+  ],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": false,
+      "description": "AXIS Run posts Pine/PYNE source to a local or remote engine and is disabled in Restricted Mode."
+    },
+    "virtualWorkspaces": {
+      "supported": false,
+      "description": "AXIS Run and Open Chart need a local filesystem for sibling *.axis.json and workspace CSV bars."
+    }
+  },
+  "extensionDependencies": [
+    "hoox-sh.pyne"
+  ],
+  "categories": [
+    "Visualization",
+    "Debuggers",
+    "Themes"
+  ],
+  "keywords": [
+    "axis",
+    "hoox",
+    "pyne",
+    "pinescript",
+    "pine script",
+    "charting",
+    "pyodide",
+    "vscode-extension"
+  ],
+  "activationEvents": [
+    "onCustomEditor:axis.chart",
+    "onCommand:axis.runScript",
+    "onCommand:axis.runScriptSilent",
+    "onCommand:axis.secrets.setProKey",
+    "onCommand:axis.secrets.setWorkerKey",
+    "onCommand:axis.secrets.clear",
+    "onCommand:axis.stopRun",
+    "onCommand:axis.showRunOutput",
+    "onCommand:axis.pickData",
+    "onCommand:axis.debug.start",
+    "onCommand:axis.debug.stepBar",
+    "onCommand:axis.debug.continue",
+    "onCommand:axis.debug.runToBar",
+    "onCommand:axis.debug.toggleBarBreakpoint",
+    "onCommand:axis.inspectTrade",
+    "onCommand:axis.openWalkthroughFixture",
+    "onCommand:axis.statusbar.toggle",
+    "onCommand:axis.statusbar.showPopup",
+    "onCommand:axis.engine.start",
+    "onCommand:axis.engine.stop",
+    "onCommand:axis.engine.status",
+    "onCommand:axis.engine.setup",
+    "onCommand:axis.engine.menu",
+    "onCommand:axis.start",
+    "onCommand:axis.desk.select",
+    "onCommand:axis.profiler.show",
+    "onCommand:axis.profiler.toggle",
+    "onView:axis.desk",
+    "onDebug:axis-bar",
+    "workspaceContains:**/*.axis.json",
+    "onCommand:axis.post.openPreview",
+    "onCommand:axis.strategy.show",
+    "onCommand:axis.strategy.copyCsv",
+    "onCommand:axis.strategy.exportCsv",
+    "onCommand:axis.logs.show",
+    "onCommand:axis.logs.clear",
+    "onCommand:axis.glyphs.show",
+    "onCommand:axis.colors.show",
+    "onView:axis.strategy",
+    "onView:axis.logs",
+    "onView:axis.glyphs",
+    "onView:axis.colors",
+    "onCommand:axis.post.saveVersion",
+    "onCommand:axis.post.setStatus",
+    "onCommand:axis.post.chooseLayout",
+    "onCommand:axis.post.create",
+    "onLanguage:post",
+    "onWebviewPanelSerializer:axis.post.preview",
+    "onCommand:axis.addTypeDeclarations"
+  ],
+  "main": "./out/extension.js",
+  "contributes": {
+    "languages": [
+      {
+        "id": "post",
+        "aliases": [
+          "AXIS Post",
+          "Post"
+        ],
+        "extensions": [
+          ".post",
+          ".tvpost"
+        ],
+        "icon": {
+          "light": "./media/icons/post-light.svg",
+          "dark": "./media/icons/post.svg"
+        },
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "post",
+        "scopeName": "source.post",
+        "path": "./syntaxes/post.tmLanguage.json"
+      }
+    ],
+    "snippets": [
+      {
+        "language": "post",
+        "path": "./snippets/post.json"
+      }
+    ],
+    "configurationDefaults": {
+      "[post]": {
+        "editor.wordWrap": "on"
+      }
+    },
+    "customEditors": [
+      {
+        "viewType": "axis.chart",
+        "displayName": "AXIS Chart",
+        "selector": [
+          {
+            "filenamePattern": "*.axis.json"
+          }
+        ],
+        "priority": "default"
+      }
+    ],
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "axis",
+          "title": "AXIS",
+          "icon": "media/axis-activity.svg"
+        }
+      ],
+      "panel": [
+        {
+          "id": "axisPanel",
+          "title": "AXIS",
+          "icon": "media/axis-panel.svg"
+        }
+      ]
+    },
+    "views": {
+      "axis": [
+        {
+          "type": "webview",
+          "id": "axis.desk",
+          "name": "Chart",
+          "contextualTitle": "AXIS Chart",
+          "visibility": "visible"
+        }
+      ],
+      "axisPanel": [
+        {
+          "type": "webview",
+          "id": "axis.strategy",
+          "name": "Strategy Report",
+          "contextualTitle": "AXIS Strategy"
+        },
+        {
+          "type": "webview",
+          "id": "axis.logs",
+          "name": "Logs",
+          "contextualTitle": "AXIS Logs"
+        },
+        {
+          "type": "webview",
+          "id": "axis.glyphs",
+          "name": "Glyphs",
+          "contextualTitle": "AXIS Glyphs"
+        },
+        {
+          "type": "webview",
+          "id": "axis.colors",
+          "name": "Colors",
+          "contextualTitle": "AXIS Colors"
+        }
+      ]
+    },
+    "commands": [
+      {
+        "command": "axis.start",
+        "title": "Choose How to Run",
+        "category": "AXIS",
+        "icon": "$(rocket)"
+      },
+      {
+        "command": "axis.desk.select",
+        "title": "Select Data or Engine",
+        "category": "AXIS"
+      },
+      {
+        "command": "axis.runScript",
+        "title": "Run Script",
+        "category": "AXIS",
+        "icon": "$(play)"
+      },
+      {
+        "command": "axis.runScriptSilent",
+        "title": "Run Script (Silent)",
+        "category": "AXIS"
+      },
+      {
+        "command": "axis.secrets.setProKey",
+        "title": "Set Pro API Key",
+        "category": "AXIS",
+        "icon": "$(key)"
+      },
+      {
+        "command": "axis.secrets.setWorkerKey",
+        "title": "Set Worker API Key",
+        "category": "AXIS",
+        "icon": "$(key)"
+      },
+      {
+        "command": "axis.secrets.clear",
+        "title": "Clear Stored Secrets",
+        "category": "AXIS",
+        "icon": "$(clear-all)"
+      },
+      {
+        "command": "axis.stopRun",
+        "title": "Stop Run",
+        "category": "AXIS",
+        "icon": "$(debug-stop)"
+      },
+      {
+        "command": "axis.showRunOutput",
+        "title": "Show Run Output",
+        "category": "AXIS",
+        "icon": "$(output)"
+      },
+      {
+        "command": "axis.pickData",
+        "title": "Pick Data",
+        "category": "AXIS",
+        "icon": "$(database)"
+      },
+      {
+        "command": "axis.debug.start",
+        "title": "Start Bar Debug",
+        "category": "AXIS",
+        "icon": "$(debug-alt)"
+      },
+      {
+        "command": "axis.debug.stepBar",
+        "title": "Step Bar",
+        "category": "AXIS",
+        "icon": "$(debug-step-over)"
+      },
+      {
+        "command": "axis.debug.continue",
+        "title": "Continue to Breakpoint",
+        "category": "AXIS",
+        "icon": "$(debug-continue)"
+      },
+      {
+        "command": "axis.debug.runToBar",
+        "title": "Run to Bar…",
+        "category": "AXIS",
+        "icon": "$(debug-step-into)"
+      },
+      {
+        "command": "axis.debug.toggleBarBreakpoint",
+        "title": "Toggle Bar Breakpoint",
+        "category": "AXIS",
+        "icon": "$(debug-breakpoint)"
+      },
+      {
+        "command": "axis.inspectTrade",
+        "title": "Inspect Selected Trade",
+        "category": "AXIS",
+        "icon": "$(debug-alt)"
+      },
+      {
+        "command": "axis.openWalkthroughFixture",
+        "title": "Open Walkthrough Example",
+        "category": "AXIS",
+        "icon": "$(book)"
+      },
+      {
+        "command": "axis.statusbar.toggle",
+        "title": "Toggle Statusbar",
+        "category": "AXIS"
+      },
+      {
+        "command": "axis.statusbar.showPopup",
+        "title": "Show AXIS Menu",
+        "category": "AXIS"
+      },
+      {
+        "command": "axis.engine.start",
+        "title": "Start Local Engine",
+        "category": "AXIS"
+      },
+      {
+        "command": "axis.engine.stop",
+        "title": "Stop Local Engine",
+        "category": "AXIS"
+      },
+      {
+        "command": "axis.engine.status",
+        "title": "Local Engine Status",
+        "category": "AXIS"
+      },
+      {
+        "command": "axis.engine.setup",
+        "title": "Install Local Engine",
+        "category": "AXIS"
+      },
+      {
+        "command": "axis.engine.menu",
+        "title": "Engine Menu",
+        "category": "AXIS"
+      },
+      {
+        "command": "axis.profiler.show",
+        "title": "Show Last Run Profile",
+        "category": "AXIS"
+      },
+      {
+        "command": "axis.profiler.toggle",
+        "title": "Toggle Profiler",
+        "category": "AXIS",
+        "icon": "$(pulse)"
+      },
+      {
+        "command": "axis.post.openPreview",
+        "title": "Open Post Preview",
+        "category": "AXIS",
+        "icon": "$(open-preview)"
+      },
+      {
+        "command": "axis.strategy.show",
+        "title": "Show Strategy Report",
+        "category": "AXIS",
+        "icon": "$(graph)"
+      },
+      {
+        "command": "axis.strategy.copyCsv",
+        "title": "Copy Strategy Trades as CSV",
+        "category": "AXIS",
+        "icon": "$(copy)"
+      },
+      {
+        "command": "axis.strategy.exportCsv",
+        "title": "Export Strategy Trades as CSV…",
+        "category": "AXIS",
+        "icon": "$(save-as)"
+      },
+      {
+        "command": "axis.logs.show",
+        "title": "Show Logs",
+        "category": "AXIS"
+      },
+      {
+        "command": "axis.logs.clear",
+        "title": "Clear Logs",
+        "category": "AXIS",
+        "icon": "$(clear-all)"
+      },
+      {
+        "command": "axis.glyphs.show",
+        "title": "Show Glyphs",
+        "category": "AXIS"
+      },
+      {
+        "command": "axis.colors.show",
+        "title": "Show Colors",
+        "category": "AXIS"
+      },
+      {
+        "command": "axis.post.saveVersion",
+        "title": "Save Post Version",
+        "category": "AXIS"
+      },
+      {
+        "command": "axis.post.setStatus",
+        "title": "Set Post Status",
+        "category": "AXIS"
+      },
+      {
+        "command": "axis.post.chooseLayout",
+        "title": "Choose Post Save Layout",
+        "category": "AXIS"
+      },
+      {
+        "command": "axis.post.create",
+        "title": "Create Post (Preview)",
+        "category": "AXIS",
+        "icon": "$(new-file)"
+      },
+      {
+        "command": "axis.addTypeDeclarations",
+        "title": "Add Type Declarations",
+        "category": "AXIS",
+        "icon": "$(symbol-type-parameter)"
+      }
+    ],
+    "breakpoints": [
+      {
+        "language": "pinescript"
+      }
+    ],
+    "debuggers": [
+      {
+        "type": "axis-bar",
+        "label": "AXIS Bar Debugger",
+        "languages": [
+          "pinescript"
+        ],
+        "configurationAttributes": {
+          "launch": {
+            "required": [],
+            "properties": {
+              "program": {
+                "type": "string",
+                "description": "Pine / PYNE script path (optional; last AXIS run supplies bars/series)."
+              },
+              "stopOnEntry": {
+                "type": "boolean",
+                "default": true,
+                "description": "Stop on bar 0."
+              }
+            }
+          }
+        },
+        "initialConfigurations": [
+          {
+            "type": "axis-bar",
+            "request": "launch",
+            "name": "AXIS: Bar debug",
+            "stopOnEntry": true
+          }
+        ]
+      }
+    ],
+    "keybindings": [
+      {
+        "command": "axis.runScript",
+        "key": "ctrl+enter",
+        "mac": "cmd+enter",
+        "when": "editorTextFocus && (editorLangId == pinescript || resourceExtname == .pyne || resourceExtname == .pine || resourceExtname == .pinev5 || resourceExtname == .pinev6 || resourceExtname == .pinescript) && !axis.run.running"
+      },
+      {
+        "command": "axis.stopRun",
+        "key": "ctrl+enter",
+        "mac": "cmd+enter",
+        "when": "editorTextFocus && (editorLangId == pinescript || resourceExtname == .pyne || resourceExtname == .pine || resourceExtname == .pinev5 || resourceExtname == .pinev6 || resourceExtname == .pinescript) && axis.run.running"
+      },
+      {
+        "command": "axis.runScript",
+        "key": "ctrl+enter",
+        "mac": "cmd+enter",
+        "when": "activeCustomEditorId == axis.chart && !axis.run.running"
+      },
+      {
+        "command": "axis.stopRun",
+        "key": "ctrl+enter",
+        "mac": "cmd+enter",
+        "when": "activeCustomEditorId == axis.chart && axis.run.running"
+      },
+      {
+        "command": "axis.post.openPreview",
+        "key": "ctrl+shift+v",
+        "mac": "cmd+shift+v",
+        "when": "editorTextFocus && editorLangId == post"
+      }
+    ],
+    "menus": {
+      "editor/title": [
+        {
+          "command": "axis.runScript",
+          "when": "(resourceLangId == pinescript || resourceExtname == .pyne || resourceExtname == .pine || resourceExtname == .pinev5 || resourceExtname == .pinev6 || resourceExtname == .pinescript) && !axis.run.running",
+          "group": "navigation@2"
+        },
+        {
+          "command": "axis.stopRun",
+          "when": "(resourceLangId == pinescript || resourceExtname == .pyne || resourceExtname == .pine || resourceExtname == .pinev5 || resourceExtname == .pinev6 || resourceExtname == .pinescript) && axis.run.running",
+          "group": "navigation@2"
+        },
+        {
+          "command": "axis.addTypeDeclarations",
+          "when": "resourceLangId == pinescript || resourceExtname == .pyne || resourceExtname == .pine || resourceExtname == .pinev5 || resourceExtname == .pinev6 || resourceExtname == .pinescript",
+          "group": "navigation@3"
+        },
+        {
+          "command": "axis.profiler.toggle",
+          "when": "resourceLangId == pinescript || resourceExtname == .pyne || resourceExtname == .pine || resourceExtname == .pinev5 || resourceExtname == .pinev6 || resourceExtname == .pinescript",
+          "group": "navigation@4"
+        },
+        {
+          "command": "axis.post.openPreview",
+          "when": "resourceLangId == post",
+          "group": "navigation@1"
+        }
+      ],
+      "editor/context": [
+        {
+          "command": "axis.runScript",
+          "when": "editorLangId == pinescript || resourceExtname == .pyne || resourceExtname == .pine || resourceExtname == .pinev5 || resourceExtname == .pinev6 || resourceExtname == .pinescript",
+          "group": "axis@1"
+        },
+        {
+          "command": "axis.addTypeDeclarations",
+          "when": "editorLangId == pinescript || resourceExtname == .pyne || resourceExtname == .pine || resourceExtname == .pinev5 || resourceExtname == .pinev6 || resourceExtname == .pinescript",
+          "group": "axis@3"
+        }
+      ],
+      "view/title": [
+        {
+          "command": "axis.runScript",
+          "when": "view == axis.desk && !axis.run.running",
+          "group": "navigation@1"
+        },
+        {
+          "command": "axis.stopRun",
+          "when": "view == axis.desk && axis.run.running",
+          "group": "navigation@1"
+        },
+        {
+          "command": "axis.start",
+          "when": "view == axis.desk",
+          "group": "navigation@0"
+        },
+        {
+          "command": "axis.pickData",
+          "when": "view == axis.desk",
+          "group": "navigation@3"
+        },
+        {
+          "command": "axis.logs.clear",
+          "when": "view == axis.logs",
+          "group": "navigation@1"
+        },
+        {
+          "command": "axis.strategy.copyCsv",
+          "when": "view == axis.strategy",
+          "group": "navigation@1"
+        },
+        {
+          "command": "axis.strategy.exportCsv",
+          "when": "view == axis.strategy",
+          "group": "navigation@2"
+        }
+      ],
+      "explorer/context": [
+        {
+          "command": "axis.runScript",
+          "when": "resourceLangId == pinescript || resourceExtname == .pyne || resourceExtname == .pine || resourceExtname == .pinev5 || resourceExtname == .pinev6 || resourceExtname == .pinescript",
+          "group": "axis@2"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "axis.runScriptSilent",
+          "when": "editorLangId == pinescript || resourceExtname == .pyne || resourceExtname == .pine || resourceExtname == .pinev5 || resourceExtname == .pinev6 || resourceExtname == .pinescript"
+        },
+        {
+          "command": "axis.stopRun",
+          "when": "axis.run.running"
+        },
+        {
+          "command": "axis.showRunOutput"
+        },
+        {
+          "command": "axis.pickData"
+        },
+        {
+          "command": "axis.debug.start"
+        },
+        {
+          "command": "axis.debug.stepBar"
+        },
+        {
+          "command": "axis.debug.continue"
+        },
+        {
+          "command": "axis.debug.runToBar"
+        },
+        {
+          "command": "axis.debug.toggleBarBreakpoint"
+        },
+        {
+          "command": "axis.inspectTrade"
+        },
+        {
+          "command": "axis.engine.start"
+        },
+        {
+          "command": "axis.engine.stop"
+        },
+        {
+          "command": "axis.engine.status"
+        },
+        {
+          "command": "axis.engine.setup"
+        },
+        {
+          "command": "axis.engine.menu"
+        },
+        {
+          "command": "axis.post.openPreview"
+        },
+        {
+          "command": "axis.post.saveVersion",
+          "when": "editorLangId == post"
+        },
+        {
+          "command": "axis.post.setStatus",
+          "when": "editorLangId == post"
+        },
+        {
+          "command": "axis.post.create"
+        },
+        {
+          "command": "axis.post.chooseLayout"
+        },
+        {
+          "command": "axis.strategy.show"
+        },
+        {
+          "command": "axis.strategy.copyCsv"
+        },
+        {
+          "command": "axis.strategy.exportCsv"
+        },
+        {
+          "command": "axis.logs.show"
+        },
+        {
+          "command": "axis.glyphs.show"
+        },
+        {
+          "command": "axis.colors.show"
+        },
+        {
+          "command": "axis.addTypeDeclarations",
+          "when": "editorLangId == pinescript || resourceExtname == .pyne || resourceExtname == .pine || resourceExtname == .pinev5 || resourceExtname == .pinev6 || resourceExtname == .pinescript"
+        }
+      ]
+    },
+    "walkthroughs": [
+      {
+        "id": "axis.firstPlot",
+        "title": "AXIS: first plot",
+        "description": "Open the example study, confirm bars (Sample/CSV), and run it. Choose hosted (pynescript.online), this computer, or the in-editor subset.",
+        "steps": [
+          {
+            "id": "axis.firstPlot.open",
+            "title": "Open the fixture",
+            "description": "Opens `orb.pine`. **AXIS: Run Script** then creates the chart tab and paints the CSV bars next to the script (`barsPath` → `sample-bars.csv`). Sample applies only when the chart has no `barsPath`. Use **AXIS: Pick Data** for Sample or CSV, or open `examples/`.\n[Open fixture](command:axis.openWalkthroughFixture)",
+            "media": {
+              "markdown": "media/walkthrough-first-plot.md"
+            },
+            "completionEvents": [
+              "onCommand:axis.openWalkthroughFixture"
+            ]
+          },
+          {
+            "id": "axis.firstPlot.run",
+            "title": "Run Script",
+            "description": "Confirm bars (Sample default, Pick Data, or the fixture CSV), then press Ctrl+Enter (Cmd+Enter on macOS) or **AXIS: Run Script**. The default engine sends the script to pynescript.online. No API key. The first hosted run asks once before the source leaves the machine. **AXIS: Choose How to Run** can switch to this computer, or to the in-editor subset (`uploaded=0`).\n[Run Script](command:axis.runScript)",
+            "media": {
+              "markdown": "media/walkthrough-first-plot.md"
+            },
+            "completionEvents": [
+              "onCommand:axis.runScript"
+            ]
+          },
+          {
+            "id": "axis.firstPlot.local",
+            "title": "Optional: full local engine",
+            "description": "Install the engine on this computer when the script should stay here. It runs the full PYNE runtime (Numba, sessions, optimize). The in-editor engine is only a subset.\n[Install Local Engine](command:axis.engine.setup)",
+            "media": {
+              "markdown": "media/walkthrough-local-engine.md"
+            },
+            "completionEvents": [
+              "onCommand:axis.engine.setup",
+              "onSettingChanged:axis.engine.mode"
+            ]
+          }
+        ]
+      }
+    ],
+    "themes": [
+      {
+        "label": "HOOX AXIS",
+        "uiTheme": "vs-dark",
+        "path": "./themes/hoox-axis-dark-color-theme.json"
+      },
+      {
+        "label": "HOOX AXIS Light",
+        "uiTheme": "vs",
+        "path": "./themes/hoox-axis-light-color-theme.json"
+      }
+    ],
+    "languageModelTools": [
+      {
+        "name": "axis_run_script",
+        "displayName": "AXIS Run Script",
+        "modelDescription": "Run the active Pine/PYNE buffer through AXIS IDE orchestration. Returns a scrubbed run summary (ids/status only — never secrets or full plot arrays).",
+        "toolReferenceName": "axis_run_script",
+        "canBeReferencedInPrompt": true,
+        "userDescription": "Run the active Pine script on the AXIS chart.",
+        "tags": [
+          "axis",
+          "pyne",
+          "run"
+        ],
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "focus": {
+              "type": "boolean",
+              "default": true,
+              "description": "When true, surface errors to the user (Run Script). When false, silent."
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "axis_stop_run",
+        "displayName": "AXIS Stop Run",
+        "modelDescription": "Abort the in-flight AXIS run (same as axis.stopRun / Ctrl+Enter while running).",
+        "toolReferenceName": "axis_stop_run",
+        "canBeReferencedInPrompt": true,
+        "tags": [
+          "axis",
+          "run"
+        ],
+        "inputSchema": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "axis_show_run_output",
+        "displayName": "AXIS Show Run Output",
+        "modelDescription": "Reveal the AXIS Run output channel.",
+        "toolReferenceName": "axis_show_run_output",
+        "canBeReferencedInPrompt": true,
+        "tags": [
+          "axis",
+          "run"
+        ],
+        "inputSchema": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "axis_pick_data",
+        "displayName": "AXIS Pick Data",
+        "modelDescription": "Pick or set chart bars. Omit fields to open the interactive Pick Data UI. Pass symbol/interval/source/exchange/barsPath to apply without prompts. source: mock|csv|coinbase|bybit. exchange: coinbase|bybit.",
+        "toolReferenceName": "axis_pick_data",
+        "canBeReferencedInPrompt": true,
+        "tags": [
+          "axis",
+          "data"
+        ],
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "symbol": {
+              "type": "string",
+              "description": "Pair-form symbol, e.g. BTC/USDT"
+            },
+            "interval": {
+              "type": "string",
+              "enum": [
+                "1m",
+                "5m",
+                "15m",
+                "1h",
+                "4h",
+                "1d"
+              ]
+            },
+            "source": {
+              "type": "string",
+              "enum": [
+                "mock",
+                "csv",
+                "coinbase",
+                "bybit"
+              ]
+            },
+            "exchange": {
+              "type": "string",
+              "enum": [
+                "coinbase",
+                "bybit"
+              ]
+            },
+            "barsPath": {
+              "type": "string",
+              "description": "CSV path relative to the workspace (source=csv). Empty clears. Absolute or out-of-workspace paths require confirmation."
+            },
+            "interactive": {
+              "type": "boolean",
+              "description": "Force the interactive Pick Data UI even when fields are set."
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "axis_set_config",
+        "displayName": "AXIS Set Config",
+        "modelDescription": "Update AXIS settings the product already exposes (engine mode/endpoint, mock bars, Coinbase or Bybit, statusbar, profiler). localCommand, localPython, and localPackage may only restore package.json defaults (pyne-backend, python3, hoox-pyne-backend); custom spawn values belong in Settings. Never accepts API keys — use axis_secrets_prompt. Returns the applied patch.",
+        "toolReferenceName": "axis_set_config",
+        "canBeReferencedInPrompt": true,
+        "tags": [
+          "axis",
+          "settings"
+        ],
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "engineMode": {
+              "type": "string",
+              "enum": [
+                "auto",
+                "server",
+                "local",
+                "pyodide"
+              ]
+            },
+            "engineEndpoint": {
+              "type": "string"
+            },
+            "allowRemoteEndpoint": {
+              "type": "boolean"
+            },
+            "allowPyodide": {
+              "type": "boolean"
+            },
+            "localCommand": {
+              "type": "string",
+              "description": "Must be the package default pyne-backend. Custom commands belong in Settings."
+            },
+            "localPython": {
+              "type": "string",
+              "description": "Must be the package default python3. Custom interpreters belong in Settings."
+            },
+            "localPackage": {
+              "type": "string",
+              "description": "Must be the package default hoox-pyne-backend. Custom specs belong in Settings."
+            },
+            "localAllowDownload": {
+              "type": "boolean"
+            },
+            "useMockBars": {
+              "type": "boolean"
+            },
+            "historyBars": {
+              "type": "number"
+            },
+            "datafeedExchange": {
+              "type": "string",
+              "enum": [
+                "coinbase",
+                "bybit"
+              ]
+            },
+            "statusbarEnabled": {
+              "type": "boolean"
+            },
+            "profilerEnabled": {
+              "type": "boolean"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "axis_get_status",
+        "displayName": "AXIS Get Status",
+        "modelDescription": "Scrubbed snapshot: settings, secrets presence (set/missing only), engine status, and last-run summary (counts only — no plot arrays or key material).",
+        "toolReferenceName": "axis_get_status",
+        "canBeReferencedInPrompt": true,
+        "tags": [
+          "axis",
+          "status"
+        ],
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "include": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "settings",
+                  "secrets",
+                  "engine",
+                  "lastRun"
+                ]
+              },
+              "description": "Sections to include. Default: all."
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "axis_inspect_trade",
+        "displayName": "AXIS Inspect Trade",
+        "modelDescription": "Return a scrubbed snapshot of the last strategy-table trade selection (bar index/time, trade summary, capped series values with null=na, static lookahead flags). Never secrets or full plot arrays. Optional seek=true re-seeks the axis-bar session (confirm).",
+        "toolReferenceName": "axis_inspect_trade",
+        "canBeReferencedInPrompt": true,
+        "userDescription": "Inspect the last clicked strategy trade (scrubbed bar + series).",
+        "tags": [
+          "axis",
+          "chart",
+          "debug",
+          "strategy"
+        ],
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "seek": {
+              "type": "boolean",
+              "default": false,
+              "description": "When true, seek the axis-bar session to the last selected bar (starts debug if needed)."
+            },
+            "barIndex": {
+              "type": "number",
+              "description": "Optional bar index to select and inspect (implies seek)."
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "axis_engine_control",
+        "displayName": "AXIS Engine Control",
+        "modelDescription": "Control the managed local engine: status | start | stop | setup | menu. Prefer status before start.",
+        "toolReferenceName": "axis_engine_control",
+        "canBeReferencedInPrompt": true,
+        "tags": [
+          "axis",
+          "engine"
+        ],
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "action": {
+              "type": "string",
+              "enum": [
+                "status",
+                "start",
+                "stop",
+                "setup",
+                "menu"
+              ]
+            }
+          },
+          "required": [
+            "action"
+          ],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "axis_secrets_prompt",
+        "displayName": "AXIS Secrets Prompt",
+        "modelDescription": "Secret flows only: status (presence), promptPro, promptWorker, or clear. Never accepts or returns key values — prompts use SecretStorage UI.",
+        "toolReferenceName": "axis_secrets_prompt",
+        "canBeReferencedInPrompt": true,
+        "tags": [
+          "axis",
+          "secrets"
+        ],
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "action": {
+              "type": "string",
+              "enum": [
+                "status",
+                "promptPro",
+                "promptWorker",
+                "clear"
+              ]
+            }
+          },
+          "required": [
+            "action"
+          ],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "axis_desk",
+        "displayName": "AXIS Desk / Start",
+        "modelDescription": "Open Choose How to Run (start), walkthrough fixture, statusbar popup, or toggle the statusbar item.",
+        "toolReferenceName": "axis_desk",
+        "canBeReferencedInPrompt": true,
+        "tags": [
+          "axis",
+          "desk"
+        ],
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "action": {
+              "type": "string",
+              "enum": [
+                "start",
+                "walkthrough",
+                "statusbarPopup",
+                "statusbarToggle"
+              ]
+            }
+          },
+          "required": [
+            "action"
+          ],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "axis_agent_knowledge",
+        "displayName": "AXIS Agent Knowledge",
+        "modelDescription": "Read scrubbed excerpts from the packaged AXIS knowledge packs in media/agent/. Use pack \"pine-v6-oop\" for Pine Script v6 OOP indicator/strategy writing, \"ecosystem\" for the AXIS IDE + HOOX surface. Docs-owned content for Copilot agents.",
+        "toolReferenceName": "axis_agent_knowledge",
+        "canBeReferencedInPrompt": true,
+        "tags": [
+          "axis",
+          "docs"
+        ],
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "query": {
+              "type": "string",
+              "description": "Optional case-insensitive substring filter (section/heading preference)."
+            },
+            "maxChars": {
+              "type": "number",
+              "description": "Max characters per pack to return (default 6000)."
+            },
+            "pack": {
+              "type": "string",
+              "enum": [
+                "all",
+                "ecosystem",
+                "pine-v6-oop"
+              ],
+              "description": "Which knowledge pack to read (default \"all\")."
+            }
+          },
+          "additionalProperties": false
+        }
+      }
+    ],
+    "configuration": [
+      {
+        "title": "AXIS IDE",
+        "properties": {
+          "axis.telemetry.offline": {
+            "type": "boolean",
+            "default": true,
+            "description": "Reserved. AXIS IDE sends no product telemetry; this setting is kept for compatibility."
+          },
+          "axis.engine.mode": {
+            "type": "string",
+            "order": 1,
+            "tags": [
+              "engine",
+              "run"
+            ],
+            "enum": [
+              "auto",
+              "server",
+              "local",
+              "pyodide"
+            ],
+            "default": "server",
+            "markdownDescription": "Engine selection. `server` (default) posts to `#axis.engine.endpoint#` — the hosted `pynescript.online` endpoint, keyless. `local` starts the managed `pyne-backend` on loopback. `pyodide` forces the Wasm calculator. `auto` prefers local when provisioned, else `server`."
+          },
+          "axis.engine.endpoint": {
+            "type": "string",
+            "default": "https://pynescript.online",
+            "markdownDescription": "PYNE Pro / engine base URL (no `/run` suffix). Defaults to the hosted `pynescript.online` endpoint, which is keyless (`X-AXIS-Client: ide`). The official host is always allowed; other remote URLs require `#axis.engine.allowRemoteEndpoint#`. Non-loopback endpoints must use `https:` so key material is never sent in cleartext."
+          },
+          "axis.engine.local.command": {
+            "type": "string",
+            "default": "pyne-backend",
+            "scope": "application",
+            "markdownDescription": "Command for the managed local engine. Defaults to the `pyne-backend` console script from the `hoox-pyne-backend` wheel. For a checkout, use `python3` with args `-m backend`. Application scope only — a workspace cannot override the spawned command."
+          },
+          "axis.engine.local.args": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "default": [],
+            "scope": "application",
+            "markdownDescription": "Arguments passed to `#axis.engine.local.command#`. Example for a checkout: `[\"-m\", \"backend\"]`. Application scope only."
+          },
+          "axis.engine.local.cwd": {
+            "type": "string",
+            "default": "",
+            "scope": "application",
+            "markdownDescription": "Working directory for the local engine (repo checkout). Empty runs from the extension host cwd. Application scope only."
+          },
+          "axis.engine.local.python": {
+            "type": "string",
+            "default": "python3",
+            "scope": "application",
+            "markdownDescription": "Python 3.10–3.13 executable used by **AXIS: Install Local Engine** to create the extension-owned venv under `globalStorage/pyne-engine`. Ignored once `axis.engine.local.command` points at an installed backend. Application scope only."
+          },
+          "axis.engine.local.package": {
+            "type": "string",
+            "default": "hoox-pyne-backend",
+            "scope": "application",
+            "markdownDescription": "pip package spec installed by **AXIS: Install Local Engine**. Use a local path, wheel, or private-index spec when `hoox-pyne-backend` is not on the default index (for example `/path/to/pynescript/packages/backend`). Application scope only."
+          },
+          "axis.engine.local.allowDownload": {
+            "type": "boolean",
+            "default": true,
+            "markdownDescription": "When the default `python3` is missing or outside 3.10–3.13, **AXIS: Install Local Engine** downloads a pinned standalone CPython 3.12 build (~50 MB, SHA-256 verified) from python-build-standalone into `globalStorage/pyne-runtime`. Disable for air-gapped machines and set `#axis.engine.local.python#` instead."
+          },
+          "axis.engine.allowRemoteEndpoint": {
+            "type": "boolean",
+            "default": false,
+            "scope": "application",
+            "markdownDescription": "When false (default), non-official remote endpoints are rejected so a Pro Bearer key is not sent off-machine. The official `pynescript.online` host is always allowed. **Application (user) scope only** — workspace settings cannot enable remote endpoints. Opt in only for trusted remote Pro hosts."
+          },
+          "axis.engine.allowPyodide": {
+            "type": "boolean",
+            "default": true,
+            "markdownDescription": "Gate for the explicit `pyodide` engine mode. Pyodide 0.29.5 ships in the VSIX (`vendor/pyodide/0.29.5`); the host falls back to jsDelivr into `globalStorage` only when the bundle is missing. `ready` after a 1+1 smoke plus pynescript Runtime smoke (trusted hoox-pyne wheel). Source is **not** uploaded (`uploaded=0`). Numba/R2/cron are not available in Wasm. `server` and `local` are unaffected; set false to disable the Wasm calculator entirely."
+          },
+          "axis.engine.pyodideWheelUrl": {
+            "type": "string",
+            "default": "",
+            "scope": "application",
+            "markdownDescription": "Optional `https://` or `file://` URL (or filesystem path) of a trusted `hoox-pyne` / pynescript `py3-none-any` wheel for Pyodide micropip. Empty uses `media/pyodide/` then sibling `pynescript/dist`. Wasm is never this setting. Application scope only — a workspace cannot substitute the wheel."
+          },
+          "axis.chart.historyBars": {
+            "type": "number",
+            "default": 1500,
+            "minimum": 50,
+            "maximum": 20000,
+            "markdownDescription": "Default OHLCV history window for new chart sessions and when the document omits a positive `historyBars`. Counts are clamped to **20000** (same as this maximum)."
+          },
+          "axis.chart.useMockBars": {
+            "type": "boolean",
+            "order": 2,
+            "tags": [
+              "chart",
+              "data"
+            ],
+            "default": true,
+            "markdownDescription": "Default `true`: chart and run use built-in Sample candles (no network). Set `false` to load bars from the CSV at `barsPath` when the chart file sets one, otherwise live public candles from Coinbase or Bybit. A Coinbase or Bybit failure errors the chart/run; it never silently falls back to Sample. Toggle via the sidebar flowchart or Pick Data."
+          },
+          "axis.chart.symbol": {
+            "type": "string",
+            "default": "",
+            "markdownDescription": "Default symbol for a new chart, and the symbol Pick Data starts from when no Pine script or chart is open. Empty falls back to `BTC/USDT`. Pair form, such as `BTC/USDT`. Pick Data sets this. An existing chart file is not rewritten."
+          },
+          "axis.chart.interval": {
+            "type": "string",
+            "default": "",
+            "markdownDescription": "Default timeframe for a new chart, and the timeframe Pick Data starts from when no Pine script or chart is open. Empty falls back to `1m`. Pick Data sets this. An existing chart file is not rewritten."
+          },
+          "axis.chart.barsPath": {
+            "type": "string",
+            "default": "",
+            "markdownDescription": "Default CSV path copied onto a new chart. Workspace-relative when a folder is open. Empty means no file. A chart `barsPath` wins over Sample. Pick Data stores a path for CSV and clears this for Sample, Coinbase, and Bybit."
+          },
+          "axis.chart.location": {
+            "type": "string",
+            "order": 3,
+            "tags": [
+              "chart",
+              "files"
+            ],
+            "enum": [
+              "tmp",
+              "file"
+            ],
+            "default": "tmp",
+            "enumDescriptions": [
+              "Create the chart JSON in a temp folder (`<tmp>/axis-charts/<hash>/<name>.axis.json`). Keeps workspaces clean; the OS may purge it.",
+              "Create the chart JSON next to the Pine file (e.g. `strategy.axis.json`). Persists; shows up in version control."
+            ],
+            "markdownDescription": "Where the chart JSON for a Pine file is created when **AXIS: Run Script** opens the chart. `tmp` (default) writes to the OS temp folder; `file` writes next to the Pine file (previous behavior). Drawings and barsPath survive either way until the file is deleted."
+          },
+          "axis.run.onSave": {
+            "type": "boolean",
+            "order": 4,
+            "tags": [
+              "run",
+              "workflow"
+            ],
+            "default": true,
+            "markdownDescription": "When true, saving a Pine/PYNE script that is coupled to an open chart re-runs it and hot-reloads the chart without Ctrl+Enter. The script is sent to the selected engine (hosted `pynescript.online` by default). Disable to run only on demand. Blank scripts are skipped."
+          },
+          "axis.datafeed.exchange": {
+            "type": "string",
+            "enum": [
+              "coinbase",
+              "bybit"
+            ],
+            "default": "bybit",
+            "enumDescriptions": [
+              "Coinbase Exchange public candles. Chart symbols stay pair-form: BTC/USD maps to BTC-USD. 4h is not offered.",
+              "Bybit v5 public spot klines. Chart symbols stay pair-form: BTC/USDT maps to BTCUSDT. Default when Sample candles are off and no venue is saved."
+            ],
+            "markdownDescription": "Coinbase or Bybit for live bars when Sample candles are off and the chart file sets no `barsPath` CSV. `bybit` (default): Bybit v5 public spot klines (`BTC/USDT` → `BTCUSDT`). `coinbase`: Coinbase Exchange public candles (`BTC/USD` → `BTC-USD`); 4h is not offered. Pair-form symbols. Pick Data sets this."
+          },
+          "axis.statusbar.enabled": {
+            "type": "boolean",
+            "order": 5,
+            "tags": [
+              "ui",
+              "statusbar"
+            ],
+            "default": true,
+            "markdownDescription": "Show the AXIS status-bar button (symbol, timeframe, and run state). Click it to open the AXIS side panel. Turn off to hide the button. The command menu stays on **AXIS: Show AXIS Menu**."
+          },
+          "axis.profiler.enabled": {
+            "type": "boolean",
+            "default": false,
+            "markdownDescription": "Per-line profiler. When on, **AXIS: Run Script** asks the engine (hosted or local) for per-line timings and paints a `%` chip on every profiled line, a hot-line accent for the top three, and a hover with ms / execs / share. Turning it on re-runs the active script; editing the script clears the profile. Pyodide runs are not profiled. Also times run stages for **AXIS: Show Last Run Profile**."
+          },
+          "axis.debug.adapter": {
+            "type": "string",
+            "enum": [
+              "inline",
+              "executable"
+            ],
+            "default": "inline",
+            "markdownDescription": "Bar debug adapter. **inline** (default) keeps the in-process `axis-bar` adapter so strategy-table seek updates chart cursor + Variables (Trust the trade). **executable** runs out-of-process `out/debug/adapter.js` over stdio; host seek/step commands are limited there. DAP type stays `axis-bar` (never `pyne`)."
+          },
+          "axis.libraries.path": {
+            "type": "string",
+            "default": "",
+            "markdownDescription": "File or folder used to resolve Pine `import namespace/name/version` on Run. A file is used only when the script imports one library (`.pine`, `.pyne`, or `.pinescript`). A folder is searched as `namespace/name/version`, then `namespace/name`, then `name`, with those suffixes. Empty asks the next time a script imports a library. Saved for the workspace when a folder is open, otherwise for the user. Cancel does not change this."
+          },
+          "axis.post.layout": {
+            "type": "string",
+            "enum": [
+              "root",
+              "media",
+              "post",
+              "per-post"
+            ],
+            "markdownDescription": "Where `AXIS: Save Post Version` and `AXIS: Set Post Status` write a post and its images. Unset until you run either command or `AXIS: Choose Post Save Layout`. `root`: post and images in the workspace root. `media`: post in the root, images in `media/`. `post`: both under `post/`. `per-post`: `posts/<slug>/v<N>/`. Changing this does not move files already written."
+          }
+        }
+      }
+    ]
+  },
+  "scripts": {
+    "prepare": "git config core.hooksPath .githooks",
+    "vscode:prepublish": "npm run vendor:pyodide && npm run compile",
+    "vendor:pyodide": "node scripts/vendor-pyodide.mjs",
+    "vendor:pyodide:check": "node scripts/vendor-pyodide.mjs --check",
+    "verify": "npm run check && npm run test:coverage:gate",
+    "compile:webview:chart": "vite build --config webview/chart/vite.config.ts",
+    "compile:webview": "npm run compile:webview:chart",
+    "compile": "node esbuild.host.mjs && npm run compile:webview",
+    "check": "tsc -p ./ --noEmit && tsc -p webview/chart/tsconfig.json --noEmit",
+    "watch": "node esbuild.host.mjs --watch",
+    "watch:webview": "vite build --config webview/chart/vite.config.ts --watch",
+    "compile-tests": "tsc -p tsconfig.tests.json",
+    "package": "node -e \"const v=require('./package.json').version; require('child_process').execSync('npx --yes @vscode/vsce package --no-dependencies --no-git-tag-version --out axis-ide-'+v+'.vsix',{stdio:'inherit'})\"",
+    "screenshots": "npm run compile-tests && npm run compile && node out/test/captureScreenshots.js",
+    "test:unit": "bun test --isolate",
+    "test:coverage": "bun test --isolate --coverage --coverage-reporter=lcov --coverage-reporter=text --coverage-dir=coverage",
+    "test:coverage:gate": "bun run test:coverage && bun scripts/check-coverage.mjs",
+    "audit:live": "bun scripts/live-run-audit.ts",
+    "audit:live:verify": "bun scripts/verify-live-run-audit.ts",
+    "test": "npm run compile-tests && npm run compile && node out/test/runTest.js",
+    "pack:package": "bun run --cwd pack package",
+    "pack:ls": "bun run --cwd pack ls",
+    "lint": "biome check .",
+    "lint:fix": "biome check --write --unsafe ."
+  },
+  "dependencies": {
+    "lightweight-charts": "^5.2.0"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.5.12",
+    "@types/mocha": "^10.0.10",
+    "@types/node": "^22.13.10",
+    "@types/vscode": "^1.95.0",
+    "@vscode/test-electron": "^2.4.1",
+    "@vscode/vsce": "^3.3.2",
+    "esbuild": "^0.25.1",
+    "mocha": "^11.1.0",
+    "playwright-core": "^1.66.0",
+    "typescript": "^5.8.2",
+    "vite": "^6.2.0",
+    "vscode-oniguruma": "^2.0.1",
+    "vscode-textmate": "^9.3.2"
+  },
+  "trustedDependencies": [
+    "@vscode/vsce-sign",
+    "esbuild"
+  ]
+}

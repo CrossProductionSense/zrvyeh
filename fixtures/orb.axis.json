@@ -1,0 +1,16 @@
+{
+  "schema": "axis.chart.v1",
+  "symbol": "BTCUSDT",
+  "exchange": "bybit",
+  "market": "spot",
+  "interval": "1h",
+  "historyBars": 300,
+  "chartType": "candles",
+  "theme": "void",
+  "panes": [{ "id": "price", "kind": "price" }],
+  "scripts": [{ "path": "orb.pine" }],
+  "drawings": [],
+  "engine": "server",
+  "source": "orb.pine",
+  "barsPath": "sample-bars.csv"
+}
